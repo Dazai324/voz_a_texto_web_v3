@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio de Voz — TTS y STT + Evaluación de Pronunciación</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎙️</div>
+        <div>
+          <h1>Estudio de Voz Modular</h1>
+          <p class="subtitle">Módulo 1: Texto a voz (TTS) · Módulo 2: STT + Evaluación de pronunciación</p>
+        </div>
+      </div>
+      <div class="server-pill">
+        <span class="dot-online"></span> Localhost:5000
+      </div>
+    </header>
+
+    <nav class="tabs-nav" role="tablist" aria-label="Módulos de la aplicación">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tts" id="tab-tts" type="button">
+        🔊 Texto a voz (TTS)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="stt-pron" id="tab-stt-pron" type="button">
+        🎯 STT + Evaluación de pronunciación
+      </button>
+    </nav>
+
+    <!-- MÓDULO 1: TTS -->
+    <section id="panel-tts" class="module-panel active" role="tabpanel" aria-labelledby="tab-tts">
+      <div class="panel-header">
+        <div>
+          <h2>Módulo 1 · Texto a voz (TTS)</h2>
+          <p class="panel-desc">Reproduce texto escrito o pegado con síntesis de voz local del navegador.</p>
+        </div>
+        <div id="ttsStatusBadge" class="status-badge status-ready">
+          <span class="status-dot"></span>
+          <span id="ttsStatusText">Listo</span>
+        </div>
+      </div>
+
+      <label class="field-label" for="ttsText">Texto a reproducir</label>
+      <textarea id="ttsText" class="editor-textarea" placeholder="Escribe o pega aquí el texto..."></textarea>
+      <div class="meta-row">
+        <span id="ttsCharCount">0 caracteres</span>
+        <span>Motor local: SpeechSynthesis API</span>
+      </div>
+
+      <div class="settings-grid">
+        <div>
+          <label class="field-label" for="ttsLang">Idioma</label>
+          <select id="ttsLang" class="field-select">
+            <option value="es-ES">Español (España · es-ES)</option>
+            <option value="es-MX">Español (México · es-MX)</option>
+            <option value="en-US">Inglés (EE. UU. · en-US)</option>
+            <option value="en-GB">Inglés (Reino Unido · en-GB)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ttsVoice">Voz disponible</label>
+          <select id="ttsVoice" class="field-select">
+            <option value="">Voz automática según idioma</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="ttsRate">Velocidad: <strong id="ttsRateVal">1.0</strong>x</label>
+          <input id="ttsRate" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div>
+          <label class="field-label" for="ttsVolume">Volumen: <strong id="ttsVolumeVal">100</strong>%</label>
+          <input id="ttsVolume" type="range" min="0" max="1" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnTtsSpeak" class="btn btn-primary" type="button">▶ Leer texto</button>
+        <button id="btnTtsStop" class="btn btn-stop" type="button" disabled>■ Detener voz</button>
+        <button id="btnTtsClear" class="btn btn-secondary" type="button">✕ Limpiar</button>
+      </div>
+      <div id="ttsBanner" class="feedback-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- MÓDULO 2: UNIFICADO STT + EVALUACIÓN DE PRONUNCIACIÓN -->
+    <section id="panel-stt-pron" class="module-panel" role="tabpanel" aria-labelledby="tab-stt-pron">
+      <div class="panel-header">
+        <div>
+          <h2>Módulo 2 · STT + Evaluación de pronunciación</h2>
+          <p class="panel-desc">Flujo único: configura audio, escucha el modelo, graba tu voz, transcribe y evalúa.</p>
+        </div>
+        <div id="spStatusBadge" class="status-badge status-ready">
+          <span class="status-dot"></span>
+          <span id="spStatusText">Listo</span>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Evaluación aproximada:</strong> Este módulo compara el texto de referencia con la transcripción
+        generada por STT (coincidencia léxica). <strong>No analiza fonemas, acento ni articulación acústica.</strong>
+        Para evaluación fonética precisa se requiere integrar un motor especializado compatible (p. ej., Azure Speech
+        Pronunciation Assessment o modelos de alineación fonética).
+      </div>
+
+      <!-- Configuración de audio, idioma, micrófono y permisos -->
+      <div class="settings-grid three-col">
+        <div>
+          <label class="field-label" for="spLang">Idioma</label>
+          <select id="spLang" class="field-select">
+            <option value="es-ES">Español (España · es-ES)</option>
+            <option value="es-MX">Español (México · es-MX)</option>
+            <option value="en-US">Inglés (EE. UU. · en-US)</option>
+            <option value="en-GB">Inglés (Reino Unido · en-GB)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="spMic">Micrófono</label>
+          <select id="spMic" class="field-select">
+            <option value="default">Micrófono predeterminado</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="spModelRate">Velocidad modelo: <strong id="spModelRateVal">0.9</strong>x</label>
+          <input id="spModelRate" type="range" min="0.5" max="1.5" step="0.1" value="0.9" />
+        </div>
+      </div>
+
+      <div class="audio-bar">
+        <div class="inline-actions">
+          <button id="btnSpPerm" class="btn btn-secondary btn-sm" type="button">🔐 Solicitar / actualizar permisos</button>
+          <button id="btnSpTestMic" class="btn btn-secondary btn-sm" type="button">📶 Probar entrada de audio</button>
+        </div>
+        <div class="meter-row compact-meter">
+          <span class="meter-label">Nivel mic</span>
+          <div class="meter-track"><div id="spMeterFill" class="meter-fill"></div></div>
+        </div>
+        <span id="spPermState" class="perm-pill">Permiso: pendiente</span>
+      </div>
+
+      <!-- Frase de referencia y controles integrados -->
+      <label class="field-label" for="spRefText">Frase de referencia a pronunciar</label>
+      <textarea
+        id="spRefText"
+        class="editor-textarea compact"
+        placeholder="Escribe aquí la frase que deseas practicar..."
+      >La tecnología facilita la comunicación entre las personas.</textarea>
+
+      <div class="controls-row">
+        <button id="btnSpModel" class="btn btn-primary" type="button">🔊 Escuchar modelo</button>
+        <button id="btnSpRecord" class="btn btn-danger" type="button">● Grabar</button>
+        <button id="btnSpStop" class="btn btn-stop" type="button" disabled>■ Detener</button>
+        <button id="btnSpEval" class="btn btn-success" type="button">✓ Evaluar pronunciación</button>
+        <button id="btnSpRepeat" class="btn btn-secondary" type="button">↻ Repetir grabación</button>
+      </div>
+
+      <!-- Comparación directa: original vs reconocido -->
+      <div class="compare-grid">
+        <div class="compare-box">
+          <div class="compare-title">Texto original (referencia)</div>
+          <div id="spOriginalPreview" class="compare-content"></div>
+        </div>
+        <div class="compare-box">
+          <label class="compare-title" for="spRecognizedText">Texto reconocido (STT · editable)</label>
+          <textarea
+            id="spRecognizedText"
+            class="editor-textarea compact"
+            placeholder="Aquí aparecerá la transcripción de tu voz..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div id="spBanner" class="feedback-banner hidden" role="alert"></div>
+
+      <!-- Resultados de evaluación -->
+      <div id="spResultCard" class="result-card hidden">
+        <div class="score-header">
+          <div id="spScoreCircle" class="score-circle">
+            <span id="spScoreValue">0</span>
+            <small>/ 100</small>
+          </div>
+          <div class="score-meta">
+            <h3>Puntuación aproximada (0–100)</h3>
+            <p id="spScoreSummary"></p>
+            <p class="score-method">Comparación léxica referencia vs. STT (sin análisis fonético real).</p>
+          </div>
+        </div>
+
+        <div class="summary-counters">
+          <span class="chip chip-correct">Correctas: <strong id="spCountCorrect">0</strong></span>
+          <span class="chip chip-omitted">Omitidas: <strong id="spCountOmitted">0</strong></span>
+          <span class="chip chip-error">Diferencias: <strong id="spCountErrors">0</strong></span>
+        </div>
+
+        <div id="spWordsBreakdown" class="words-breakdown"></div>
+
+        <div class="recommendations-box">
+          <h4>Recomendaciones para mejorar</h4>
+          <ul id="spRecommendations"></ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Ejecución local en Flask · Preferencias en <code>config/config.json</code></span>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+    "tts_language": "es-ES",
+    "tts_voice": "",
+    "tts_rate": 1.0,
+    "tts_volume": 1.0,
+    "stt_pron_language": "es-ES",
+    "stt_pron_device_id": "default",
+    "stt_pron_model_rate": 0.9
+}
